@@ -1,0 +1,21 @@
+version: 2
+models:
+  - name: stg_financial_events
+    config:
+      tags: ['staging']
+    columns:
+      - name: event_id
+        tests: [not_null, unique]
+      - name: tenant_id
+        tests: [not_null]
+      - name: amount_minor
+        tests: [not_null]
+
+  - name: int_org_nodes_scd2
+    config:
+      tags: ['scd2', 'hierarchy']
+    columns:
+      - name: node_surrogate_key
+        tests: [not_null, unique]
+      - name: tenant_id
+        tests: [not_null]

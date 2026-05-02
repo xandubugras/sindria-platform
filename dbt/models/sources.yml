@@ -1,0 +1,16 @@
+version: 2
+sources:
+  - name: clickhouse_raw
+    description: "Raw fact tables from ClickHouse (populated via Debezium CDC)"
+    tables:
+      - name: fact_economic_flow_flat
+        description: "Financial events and legs"
+        columns:
+          - name: event_id
+            description: "Unique event identifier"
+          - name: tenant_id
+            description: "Tenant isolation key"
+          - name: amount_minor
+            description: "Amount in minor units (Int64, never Float)"
+      - name: fact_hierarchy_closure_flat
+      - name: fact_price_observation_flat

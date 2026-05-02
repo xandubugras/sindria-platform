@@ -1,0 +1,19 @@
+sindria_platform:
+  target: dev
+  outputs:
+    dev:
+      type: clickhouse
+      schema: default
+      host: "{{ env_var('CLICKHOUSE_HOST', 'localhost') }}"
+      port: 8123
+      user: default
+      password: ""
+      secure: false
+    test:
+      type: clickhouse
+      schema: test
+      host: "{{ env_var('CLICKHOUSE_HOST', 'localhost') }}"
+      port: 8123
+      user: default
+      password: ""
+      secure: false
