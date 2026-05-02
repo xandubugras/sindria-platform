@@ -9,3 +9,4 @@ rust-version.workspace = true
 [dev-dependencies]
 sqlx = { workspace = true }
 tokio = { workspace = true }
+uuid = { workspace = true }
