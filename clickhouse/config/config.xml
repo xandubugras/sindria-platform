@@ -1,0 +1,10 @@
+<clickhouse>
+    <!-- Listen on all interfaces so the host can reach the container -->
+    <listen_host>0.0.0.0</listen_host>
+
+    <!-- Port used for inter-server replication (single-node dev, still required) -->
+    <interserver_http_port>9009</interserver_http_port>
+
+    <!-- Disable IPv6 binding to avoid startup warnings in Docker -->
+    <listen_try>1</listen_try>
+</clickhouse>

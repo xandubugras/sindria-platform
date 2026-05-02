@@ -1,15 +1,34 @@
-.PHONY: up down migrate test e2e ci-local check fmt lint deny sqlx-check
+.PHONY: up down setup migrate test e2e ci-local check fmt lint deny sqlx-check verify-stack
 
-# Start all local services (Postgres, ClickHouse, Redpanda, etc.)
+# Start core services, wait for health, then run post-start setup
 up:
-	docker compose up -d --wait
+	docker compose up -d postgres clickhouse redpanda debezium temporal temporal-ui watchman
+	@echo "Waiting for core services to be healthy..."
+	docker compose wait postgres clickhouse
+	bash scripts/setup-clickhouse.sh
+	bash scripts/setup-redpanda.sh
+	@echo "✓ Stack ready — run 'make migrate' to apply SQLx migrations"
+
+# Post-start setup only (ClickHouse tables + Redpanda topics)
+# Useful when containers are already running but need re-initialization
+setup:
+	bash scripts/setup-clickhouse.sh
+	bash scripts/setup-redpanda.sh
+
+# Register Debezium connector (run after migrations)
+debezium-register:
+	bash infra/debezium/register-connector.sh
+
+# Verify all services are reachable and functional
+verify-stack:
+	bash scripts/verify-stack.sh
 
 down:
 	docker compose down
 
-# Run SQLx migrations
+# Run SQLx migrations (uses superuser so the _sqlx_migrations table can be created)
 migrate:
-	cargo sqlx migrate run
+	DATABASE_URL=postgresql://postgres:postgres@localhost:5433/sindria_platform cargo sqlx migrate run
 
 # Run unit + integration tests (no Docker required for unit tests)
 test:

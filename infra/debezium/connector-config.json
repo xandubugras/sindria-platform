@@ -1,0 +1,28 @@
+{
+  "name": "sindria-platform-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "replication_user",
+    "database.password": "replication_password_dev",
+    "database.dbname": "sindria_platform",
+    "database.server.name": "sindria",
+    "plugin.name": "pgoutput",
+    "slot.name": "sindria_debezium_slot",
+    "publication.name": "sindria_publication",
+    "table.include.list": "public.financial_events,public.event_legs,public.org_nodes,public.org_closure",
+    "heartbeat.interval.ms": "30000",
+    "max.queue.size": "8192",
+    "max.batch.size": "2048",
+    "errors.tolerance": "all",
+    "errors.deadletterqueue.topic.name": "sindria.dlq",
+    "errors.deadletterqueue.context.headers.enable": "true",
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.add.fields": "op,ts_ms,source.ts_ms",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "topic.prefix": "sindria"
+  }
+}

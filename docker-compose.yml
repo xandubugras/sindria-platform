@@ -1,0 +1,252 @@
+version: "3.9"
+services:
+  postgres:
+    image: "postgres:16"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: >
+      postgres
+        -c wal_level=logical
+        -c max_replication_slots=10
+        -c max_wal_senders=10
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  clickhouse:
+    image: "clickhouse/clickhouse-server:23.8"
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./clickhouse/config:/etc/clickhouse-server/config.d
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--query", "SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redpanda:
+    image: "redpandadata/redpanda:v23.3.1"
+    command:
+      - redpanda start
+      - --mode dev-container
+      - --smp 1
+      - --memory 512M
+      - --reserve-memory 0M
+      - --node-id 0
+      - --kafka-addr PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
+      - --advertise-kafka-addr PLAINTEXT://redpanda:29092,OUTSIDE://localhost:9092
+      - --schema-registry-addr http://0.0.0.0:8081
+      - --pandaproxy-addr http://0.0.0.0:8082
+    ports:
+      - "9092:9092"
+      - "8081:8081"
+      - "8082:8082"
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true'"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  debezium:
+    image: "debezium/connect:2.5"
+    ports:
+      - "8083:8083"
+    environment:
+      BOOTSTRAP_SERVERS: redpanda:29092
+      GROUP_ID: debezium-platform
+      CONFIG_STORAGE_TOPIC: debezium.configs
+      OFFSET_STORAGE_TOPIC: debezium.offsets
+      STATUS_STORAGE_TOPIC: debezium.status
+      CONNECT_KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_SCHEMA_REGISTRY_URL: http://redpanda:8081
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8083/connectors || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+
+  temporal:
+    image: "temporalio/auto-setup:1.23"
+    ports:
+      - "7233:7233"
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PWD: postgres
+      POSTGRES_SEEDS: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "tctl", "--address", "localhost:7233", "namespace", "describe", "default"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  temporal-ui:
+    image: "temporalio/ui:2.26"
+    ports:
+      - "8080:8080"
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+    depends_on:
+      - temporal
+
+  watchman:
+    image: "moov/watchman:v0.30"
+    ports:
+      - "8084:8084"
+    environment:
+      WATCHMAN_DATA_DIRECTORY: /data
+    volumes:
+      - watchman_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8084/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  opensanctions:
+    image: "ghcr.io/opensanctions/opensanctions:latest"
+    environment:
+      OPENSANCTIONS_DATABASE_URI: postgresql://postgres:postgres@postgres/opensanctions
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["crawl", "default"]
+    profiles:
+      - opensanctions
+
+  marble:
+    image: "checkmarble/marble-backend:latest"
+    ports:
+      - "8085:8085"
+    environment:
+      PG_HOSTNAME: postgres
+      PG_PORT: 5432
+      PG_USER: postgres
+      PG_PASSWORD: postgres
+      PG_DATABASE: marble
+      LICENSE_KEY: dev-license
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8085/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+    profiles:
+      - compliance
+
+  keycloak:
+    image: "quay.io/keycloak/keycloak:24.0"
+    command: start-dev
+    ports:
+      - "8086:8080"
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health/ready || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+    profiles:
+      - auth
+
+  spicedb:
+    image: "authzed/spicedb:v1.29"
+    command: serve --grpc-preshared-key=dev-key --http-enabled
+    ports:
+      - "50051:50051"
+      - "8443:8443"
+    healthcheck:
+      test: ["CMD", "grpc_health_probe", "-addr=localhost:50051"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    profiles:
+      - auth
+
+  cube:
+    image: "cubejs/cube:v0.35"
+    ports:
+      - "4000:4000"
+    environment:
+      CUBEJS_DB_TYPE: clickhouse
+      CUBEJS_DB_HOST: clickhouse
+      CUBEJS_DB_PORT: 8123
+      CUBEJS_DB_NAME: default
+      CUBEJS_API_SECRET: dev-secret-replace-in-prod
+    volumes:
+      - ./cube:/cube/conf
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:4000/cubejs-api/v1/meta || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+
+  grafana:
+    image: "grafana/grafana:10.3.0"
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_USER: admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning
+    profiles:
+      - observability
+
+  prometheus:
+    image: "prom/prometheus:v2.50"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    profiles:
+      - observability
+
+volumes:
+  postgres_data:
+  clickhouse_data:
+  redpanda_data:
+  watchman_data:
+  grafana_data:
