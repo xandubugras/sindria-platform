@@ -44,6 +44,9 @@ jobs:
       - name: Clippy (zero warnings)
         run: cargo clippy --workspace --all-targets -- -D warnings
 
+      - name: Financial arithmetic lint
+        run: bash scripts/lint-financial-arithmetic.sh
+
       - name: License + advisory check
         run: cargo deny check
 
