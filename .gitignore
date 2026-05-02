@@ -1,0 +1,46 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Cargo.lock is ALWAYS committed for binary workspaces — do not ignore it
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# SQLx offline cache — committed, not gitignored
+# .sqlx/
+
+# IDE
+.idea/
+.vscode/settings.json
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# Python
+python-sidecar/__pycache__/
+python-sidecar/.venv/
+python-sidecar/*.egg-info/
+*.pyc
+*.pyo
+
+# Test artifacts
+/tmp/
+mutation-report/
+
+# Local Claude worktrees
+.claude/worktrees/

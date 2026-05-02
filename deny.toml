@@ -1,0 +1,37 @@
+[licenses]
+# Accepted licenses for all dependencies
+allow = [
+    "Apache-2.0",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "OpenSSL",
+    "CC0-1.0",
+    "Zlib",
+    "MPL-2.0",          # OpenBao
+]
+
+# ELv2 allowed for Marble (self-hosted, not resold)
+exceptions = [
+    { allow = ["Elastic-2.0"], name = "marble" },
+]
+
+[bans]
+# Prevent multiple versions of these critical crates
+multiple-versions = "warn"
+deny = [
+    # Never use openssl — use rustls
+    { name = "openssl" },
+    { name = "openssl-sys" },
+]
+
+[advisories]
+db-path = "~/.cargo/advisory-db"
+db-urls = ["https://github.com/rustsec/advisory-db"]
+vulnerability = "deny"
+unmaintained = "warn"
+yanked = "deny"
+notice = "warn"

@@ -1,0 +1,94 @@
+[workspace]
+members = [
+    "crates/domain",
+    "crates/kernel/canonical-events",
+    "crates/kernel/dimensions",
+    "crates/kernel/identity-graph",
+    "crates/kernel/cala-integration",
+    "crates/kernel/compliance-events",
+    "crates/kernel/conservation-law",
+    "crates/translators/translator-contract",
+    "crates/services/api-gateway",
+    "crates/services/event-store",
+    "crates/adapters/postgres",
+    "crates/testing",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+authors = ["Sindria <dev@sindria.ai>"]
+license = "Apache-2.0"
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# HTTP
+axum = { version = "0.7", features = ["macros"] }
+tower = "0.4"
+tower-http = { version = "0.5", features = ["trace", "cors", "limit"] }
+
+# Database
+sqlx = { version = "0.7", features = [
+    "runtime-tokio-rustls",
+    "postgres",
+    "macros",
+    "migrate",
+    "uuid",
+    "chrono",
+] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Types
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+
+# Error handling
+anyhow = "1"
+thiserror = "1"
+
+# Observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Cryptography
+hmac = "0.12"
+sha2 = "0.10"
+subtle = "2.6"
+
+# HTTP client
+reqwest = { version = "0.11", features = ["json", "rustls-tls"] }
+
+# Async trait
+async-trait = "0.1"
+
+# Test utilities
+[workspace.dependencies.proptest]
+version = "1"
+
+[workspace.dependencies.wiremock]
+version = "0.6"
+
+[workspace.dependencies.pretty_assertions]
+version = "1"
+
+[workspace.dependencies.rstest]
+version = "0.18"
+
+[workspace.dependencies.fake]
+version = "2"
+features = ["derive"]
+
+[profile.release]
+overflow-checks = true   # Financial arithmetic must not overflow silently
+lto = "thin"
+codegen-units = 1
+
+[profile.test]
+overflow-checks = true
