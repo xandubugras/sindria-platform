@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "captured_at": "2026-05-02T00:00:00Z",
+    "api_version": "2024-02-01",
+    "source": "hyperswitch-sandbox"
+  },
+  "event_type": "payment_intent.succeeded",
+  "event_id": "evt_01HVX5K8ZX9Y3D4MNTGC7F2E1V",
+  "payment_id": "pay_01HVX5K8ZX9Y3D4MNTGC7F2E1U",
+  "amount": 9700,
+  "currency": "BRL",
+  "status": "succeeded",
+  "merchant_id": "merchant_test_01",
+  "customer_id": "cus_test_01",
+  "metadata": {},
+  "created_at": "2026-05-02T10:00:00Z"
+}

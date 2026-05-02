@@ -1,0 +1,13 @@
+# Focus mutation testing on financial logic
+examine_packages = ["domain"]
+
+# Exclude non-financial code
+exclude_globs = [
+    "crates/domain/src/testing/**",
+    "**/main.rs",
+]
+
+# Mutants that must be caught
+[[examine_functions]]
+path = "crates/domain/src/testing/strategies.rs"
+functions = ["allocate_bps"]

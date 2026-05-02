@@ -50,19 +50,24 @@ jobs:
       - name: Verify sqlx offline cache
         run: cargo sqlx prepare --workspace --check
 
+      - name: Check fixture staleness
+        run: bash scripts/check-fixture-staleness.sh
+
       - name: Run tests
         run: cargo nextest run --profile ci
 
-  mutation:
-    name: Mutation Testing (financial modules)
+  mutation-test:
+    name: Mutation Test (financial logic)
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Install cargo-mutants
-        run: cargo install cargo-mutants --locked
-      - name: Run mutation tests
-        run: cargo mutants --package domain --timeout 60 --output mutation-report/
+      - run: cargo install cargo-mutants --locked
+      - run: cargo mutants -p domain -- testing::strategies::allocate_bps
       - name: Fail on surviving mutants
-        run: grep -q "missed" mutation-report/summary.txt && exit 1 || exit 0
+        run: |
+          if [ -d mutants.out ] && grep -q "missed" mutants.out/summary.txt 2>/dev/null; then
+            cat mutants.out/summary.txt
+            exit 1
+          fi

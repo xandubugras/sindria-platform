@@ -3,3 +3,24 @@ name = "testing"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+
+[dependencies]
+sqlx = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+serde_json = { workspace = true }
+once_cell = "1"
+
+[dependencies.wiremock]
+version = "0.6"
+optional = true
+
+[dev-dependencies]
+wiremock = { workspace = true }
+reqwest = { workspace = true, features = ["json", "rustls-tls"] }
+tokio = { workspace = true, features = ["rt", "macros"] }
+
+[features]
+wiremock = ["dep:wiremock"]

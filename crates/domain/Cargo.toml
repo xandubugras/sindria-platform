@@ -11,6 +11,10 @@ uuid = { workspace = true }
 chrono = { workspace = true }
 async-trait = { workspace = true }
 
+[features]
+testing = []
+
 [dev-dependencies]
 proptest = { workspace = true }
 pretty_assertions = { workspace = true }
+tokio = { workspace = true, features = ["rt", "macros"] }

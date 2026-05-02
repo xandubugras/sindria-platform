@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "captured_at": "2026-05-02T00:00:00Z",
+    "api_version": "1.0",
+    "source": "belvo-sandbox"
+  },
+  "id": "belvo-txn-001",
+  "type": "TRANSACTION",
+  "amount": 1500.00,
+  "currency": "BRL",
+  "status": "PROCESSED",
+  "reference": "REF-001",
+  "description": "Transferência TED",
+  "value_date": "2026-05-02",
+  "accounting_date": "2026-05-02"
+}
