@@ -1,0 +1,11 @@
+[package]
+name = "db-tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# This crate contains only integration tests against a live Postgres.
+# It has no library target — all tests live in tests/.
+
+[dev-dependencies]
+sqlx = { workspace = true }
+tokio = { workspace = true }
