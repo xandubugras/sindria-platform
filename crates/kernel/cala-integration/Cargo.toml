@@ -3,3 +3,18 @@ name = "cala-integration"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+
+[dependencies]
+tokio = { workspace = true }
+sqlx = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+async-trait = { workspace = true }
+domain = { path = "../../domain" }
+# cala-ledger = { workspace = true }  -- add when Cala git dep resolves (Step 27)
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+sqlx = { workspace = true, features = ["runtime-tokio-rustls", "postgres"] }
