@@ -1,0 +1,16 @@
+[package]
+name = "hierarchy-worker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Background worker: processes hierarchy_refresh_queue and recomputes org_closure incrementally."
+
+[dependencies]
+tokio = { workspace = true }
+sqlx = { workspace = true }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+sqlx = { workspace = true }

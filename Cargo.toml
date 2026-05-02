@@ -7,6 +7,7 @@ members = [
     "crates/kernel/cala-integration",
     "crates/kernel/compliance-events",
     "crates/kernel/conservation-law",
+    "crates/kernel/hierarchy-worker",
     "crates/translators/translator-contract",
     "crates/services/api-gateway",
     "crates/services/event-store",
