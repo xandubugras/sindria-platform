@@ -12,6 +12,8 @@ members = [
     "crates/services/event-store",
     "crates/adapters/postgres",
     "crates/testing",
+    "crates/db-tests",
+    "crates/clickhouse-schema-tests",
 ]
 resolver = "2"
 

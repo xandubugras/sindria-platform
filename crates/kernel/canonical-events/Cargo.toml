@@ -1,0 +1,5 @@
+[package]
+name = "canonical-events"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true

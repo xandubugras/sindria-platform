@@ -16,6 +16,7 @@ impl Money {
         Self { amount: MinorUnits::ZERO, currency }
     }
 
+    #[allow(clippy::should_implement_trait)] // returns Result<Self, DomainError> — cannot implement std::ops::Add
     pub fn add(self, other: Self) -> Result<Self, DomainError> {
         if self.currency != other.currency {
             return Err(DomainError::CurrencyMismatch {
