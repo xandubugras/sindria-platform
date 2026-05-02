@@ -91,7 +91,7 @@ lint-financial:
 release-gate:
 	bash scripts/release-gate.sh
 
-# Performance test (requires full docker stack)
+# Performance baseline (requires Docker Compose up + migrations)
 perf-test:
 	DATABASE_URL=postgresql://postgres:postgres@localhost:5433/sindria_platform \
-	cargo nextest run --profile e2e tests::performance -- --include-ignored
+	cargo nextest run -p performance-tests -- --include-ignored

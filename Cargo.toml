@@ -21,6 +21,8 @@ members = [
     "crates/db",
     "crates/kernel/ingestion-idempotency",
     "tests/e2e",
+    "tests/property",
+    "tests/performance",
 ]
 resolver = "2"
 

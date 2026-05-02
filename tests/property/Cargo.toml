@@ -1,0 +1,11 @@
+[package]
+name = "property-tests"
+version.workspace = true
+edition.workspace = true
+# Property-based fuzz tests for financial invariants.
+# No library target — all tests live in tests/.
+publish = false
+
+[dev-dependencies]
+domain = { path = "../../crates/domain", features = ["testing"] }
+proptest = { workspace = true }

@@ -167,3 +167,63 @@ fn no_float_test_checks_integer_integrity() {
         "invariant_05 must use toInt64 cast or isNaN guard for ClickHouse integer check"
     );
 }
+
+// ---------------------------------------------------------------------------
+// Test 9 (Step 31): Runtime filesystem check — exactly 6 invariant files
+// ---------------------------------------------------------------------------
+
+/// Verify at runtime that `dbt/tests/` contains exactly 6 `invariant_*.sql` files,
+/// each non-empty and containing at least one SELECT statement.
+///
+/// This complements the compile-time `include_str!` checks above: it catches the
+/// case where a file is added to the directory but not wired into `include_str!`.
+#[test]
+fn all_six_dbt_invariant_tests_are_syntactically_correct() {
+    // Resolve relative to the workspace root (two levels up from this crate).
+    let test_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../dbt/tests");
+
+    assert!(
+        test_dir.exists(),
+        "dbt/tests directory must exist at {}",
+        test_dir.display()
+    );
+
+    let mut invariant_files: Vec<_> = std::fs::read_dir(&test_dir)
+        .unwrap_or_else(|err| panic!("failed to read {}: {err}", test_dir.display()))
+        .filter_map(|entry| entry.ok())
+        .filter(|entry| {
+            entry
+                .file_name()
+                .to_string_lossy()
+                .starts_with("invariant_")
+        })
+        .collect();
+
+    // Sort for deterministic error messages
+    invariant_files.sort_by_key(|entry| entry.file_name());
+
+    assert_eq!(
+        invariant_files.len(),
+        6,
+        "Must have exactly 6 invariant test files, found {}",
+        invariant_files.len()
+    );
+
+    for entry in &invariant_files {
+        let file_path = entry.path();
+        let content = std::fs::read_to_string(&file_path)
+            .unwrap_or_else(|err| panic!("failed to read {}: {err}", file_path.display()));
+
+        assert!(
+            !content.trim().is_empty(),
+            "{} must not be empty",
+            file_path.display()
+        );
+        assert!(
+            content.to_uppercase().contains("SELECT"),
+            "{} must contain a SELECT statement",
+            file_path.display()
+        );
+    }
+}

@@ -1,0 +1,13 @@
+[package]
+name = "performance-tests"
+version.workspace = true
+edition.workspace = true
+# Performance baseline tests — run with `make perf-test`, not in normal CI.
+# No library target — all tests live in tests/.
+publish = false
+
+[dev-dependencies]
+sqlx = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+uuid = { workspace = true }
+chrono = { workspace = true }
