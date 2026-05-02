@@ -9,6 +9,9 @@ members = [
     "crates/kernel/conservation-law",
     "crates/kernel/hierarchy-worker",
     "crates/translators/translator-contract",
+    "crates/translators/fx-rate",
+    "crates/translators/payment",
+    "crates/ingestion/ingester-registry",
     "crates/services/api-gateway",
     "crates/services/event-store",
     "crates/adapters/postgres",
@@ -17,6 +20,7 @@ members = [
     "crates/clickhouse-schema-tests",
     "crates/db",
     "crates/kernel/ingestion-idempotency",
+    "tests/e2e",
 ]
 resolver = "2"
 

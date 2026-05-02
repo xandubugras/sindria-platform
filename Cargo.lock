@@ -410,6 +410,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 
 [[package]]
+name = "e2e-wiring-assertions"
+version = "0.1.0"
+dependencies = [
+ "fx-rate-translator",
+ "hierarchy-worker",
+ "payment-translator",
+ "serde_json",
+ "sqlx",
+ "testing",
+ "tokio",
+ "translator-contract",
+ "uuid",
+]
+
+[[package]]
 name = "either"
 version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -620,6 +635,23 @@ dependencies = [
  "memchr",
  "pin-project-lite",
  "slab",
+]
+
+[[package]]
+name = "fx-rate-translator"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "chrono",
+ "domain",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "tokio",
+ "translator-contract",
+ "wiremock",
 ]
 
 [[package]]
@@ -1108,6 +1140,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ingester-registry"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "fx-rate-translator",
+ "payment-translator",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "translator-contract",
+]
+
+[[package]]
 name = "ingestion-idempotency"
 version = "0.1.0"
 dependencies = [
@@ -1420,6 +1465,24 @@ name = "paste"
 version = "1.0.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a"
+
+[[package]]
+name = "payment-translator"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "chrono",
+ "domain",
+ "hex",
+ "proptest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "tokio",
+ "translator-contract",
+ "wiremock",
+]
 
 [[package]]
 name = "pem-rfc7468"

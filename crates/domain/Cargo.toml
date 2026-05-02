@@ -11,8 +11,17 @@ uuid = { workspace = true }
 chrono = { workspace = true }
 async-trait = { workspace = true }
 
+[dependencies.proptest]
+version = "1"
+optional = true
+
+[dependencies.tokio]
+version = "1"
+features = ["rt"]
+optional = true
+
 [features]
-testing = []
+testing = ["dep:proptest", "dep:tokio"]
 
 [dev-dependencies]
 proptest = { workspace = true }

@@ -1,0 +1,19 @@
+[package]
+name = "fx-rate-translator"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+translator-contract = { path = "../translator-contract" }
+domain = { path = "../../domain" }
+async-trait = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+sha2 = { workspace = true }
+hex = "0.4"
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+wiremock = { workspace = true }
