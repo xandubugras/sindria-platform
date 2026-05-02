@@ -416,6 +416,7 @@ dependencies = [
  "fx-rate-translator",
  "hierarchy-worker",
  "payment-translator",
+ "reqwest",
  "serde_json",
  "sqlx",
  "testing",

@@ -15,3 +15,4 @@ translator-contract = { path = "../../crates/translators/translator-contract" }
 hierarchy-worker = { path = "../../crates/kernel/hierarchy-worker" }
 testing = { path = "../../crates/testing" }
 serde_json = { workspace = true }
+reqwest = { workspace = true }

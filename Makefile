@@ -1,4 +1,4 @@
-.PHONY: up down setup migrate test e2e ci-local check fmt lint deny sqlx-check verify-stack
+.PHONY: up down setup migrate test e2e ci-local check fmt lint deny sqlx-check verify-stack lint-financial release-gate perf-test
 
 # Start core services, wait for health, then run post-start setup
 up:
@@ -36,7 +36,10 @@ test:
 
 # Run E2E wiring assertions (Docker Compose required)
 e2e:
-	cargo nextest run --profile e2e
+	DATABASE_URL=postgresql://postgres:postgres@localhost:5433/sindria_platform \
+	TEST_DATABASE_URL=postgresql://test_admin:test_password_dev@localhost:5433/sindria_test \
+	CLICKHOUSE_URL=http://localhost:8123 \
+	cargo nextest run --profile e2e --include-ignored
 
 # Full CI gate — matches GitHub Actions exactly
 ci-local: check fmt lint deny sqlx-check test
@@ -79,3 +82,16 @@ audit:
 # Smoke test (all components, full stack)
 smoke: up
 	cargo nextest run --profile e2e tests::e2e::full_system_smoke
+
+# Financial arithmetic lint — verifies MinorUnits/Bps newtype safety
+lint-financial:
+	bash scripts/lint-financial-arithmetic.sh
+
+# Release gate — verifies all Phase 1 criteria before tagging
+release-gate:
+	bash scripts/release-gate.sh
+
+# Performance test (requires full docker stack)
+perf-test:
+	DATABASE_URL=postgresql://postgres:postgres@localhost:5433/sindria_platform \
+	cargo nextest run --profile e2e tests::performance -- --include-ignored
