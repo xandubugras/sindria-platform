@@ -7,9 +7,13 @@ test-threads = 8        # Caps parallelism to prevent sqlx::test connection exha
 retries = 1             # Retry once for flaky async tests
 
 [profile.e2e]
-test-threads = 2        # E2E tests need Docker Compose — run conservatively
+test-threads = 1        # E2E tests must run sequentially (shared DB state)
 retries = 0
 slow-timeout = { period = "300s", terminate-after = 1 }
+
+[[profile.e2e.overrides]]
+filter = 'test(e2e::)'
+test-threads = 1        # E2E wiring assertions share global Postgres state
 
 [[profile.default.overrides]]
 # Conservation law tests use SchemaHarness (commit-based) — they're slower

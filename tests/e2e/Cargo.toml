@@ -1,0 +1,17 @@
+[package]
+name = "e2e-wiring-assertions"
+version.workspace = true
+edition.workspace = true
+# This crate has no library target — all tests live in tests/.
+publish = false
+
+[dev-dependencies]
+sqlx = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+uuid = { workspace = true }
+fx-rate-translator = { path = "../../crates/translators/fx-rate" }
+payment-translator = { path = "../../crates/translators/payment" }
+translator-contract = { path = "../../crates/translators/translator-contract" }
+hierarchy-worker = { path = "../../crates/kernel/hierarchy-worker" }
+testing = { path = "../../crates/testing" }
+serde_json = { workspace = true }
