@@ -48,7 +48,7 @@ mod tests {
         let _guard = Mock::given(method("GET"))
             .and(path("/test-isolation"))
             .respond_with(ResponseTemplate::new(200))
-            .mount_as_scoped(&*MOCK_SERVER)
+            .mount_as_scoped(&MOCK_SERVER)
             .await;
 
         let resp = reqwest::get(format!("{}/test-isolation", mock_server_url()))
