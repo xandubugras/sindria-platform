@@ -118,7 +118,7 @@ services:
       - temporal
 
   watchman:
-    image: "moov/watchman:v0.30"
+    image: "moov/watchman:latest"
     ports:
       - "8084:8084"
     environment:

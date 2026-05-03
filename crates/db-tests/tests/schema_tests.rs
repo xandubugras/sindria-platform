@@ -73,7 +73,7 @@ async fn idempotency_key_is_unique_per_tenant(pool: PgPool) {
         .unwrap();
 
     // Set the session variable so RLS policies let us see our own rows.
-    sqlx::query("SET LOCAL app.tenant_id = '00000000-0000-0000-0000-000000000001'")
+    sqlx::query("SET app.tenant_id = '00000000-0000-0000-0000-000000000001'")
         .execute(&pool)
         .await
         .unwrap();
@@ -117,7 +117,7 @@ async fn lgpd_erasure_nullifies_pii_preserves_party(pool: PgPool) {
         .unwrap();
 
     // Enable RLS context.
-    sqlx::query("SET LOCAL app.tenant_id = '00000000-0000-0000-0000-000000000001'")
+    sqlx::query("SET app.tenant_id = '00000000-0000-0000-0000-000000000001'")
         .execute(&pool)
         .await
         .unwrap();
@@ -207,8 +207,9 @@ async fn org_nodes_self_loop_rejected(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn event_legs_direction_must_be_debit_or_credit(pool: PgPool) {
-    let tenant_id = "00000000-0000-0000-0000-000000000001";
-    let party_id = "00000000-0000-0000-0000-000000000002";
+    // Use unique IDs to avoid conflicts when tests run in parallel
+    let tenant_id = &uuid::Uuid::new_v4().to_string();
+    let party_id = &uuid::Uuid::new_v4().to_string();
 
     sqlx::query("INSERT INTO tenants(id, name) VALUES($1, 'test')")
         .bind(tenant_id)
@@ -216,8 +217,9 @@ async fn event_legs_direction_must_be_debit_or_credit(pool: PgPool) {
         .await
         .unwrap();
 
-    // RLS context.
-    sqlx::query("SET LOCAL app.tenant_id = '00000000-0000-0000-0000-000000000001'")
+    // RLS context — SET LOCAL doesn't support $1 params, must use literal
+    // UUID is safe to interpolate (uuid::Uuid::new_v4() only contains hex + hyphens)
+    sqlx::query(&format!("SET app.tenant_id = '{tenant_id}'"))
         .execute(&pool)
         .await
         .unwrap();
@@ -245,29 +247,40 @@ async fn event_legs_direction_must_be_debit_or_credit(pool: PgPool) {
 
     let event_id: String = event_row.try_get("id").unwrap();
 
-    // Valid debit leg.
-    let ok = sqlx::query(
+    // The conservation trigger is DEFERRABLE INITIALLY DEFERRED — fires at COMMIT.
+    // In autocommit mode, a single INSERT is its own transaction.
+    // We must insert balanced legs (debit + credit) in the SAME transaction.
+    // Test the direction CHECK constraint by wrapping in an explicit transaction.
+
+    // Valid: debit + credit in same tx (conservation satisfied, direction valid)
+    let mut tx = pool.begin().await.unwrap();
+    sqlx::query(
         "INSERT INTO event_legs(event_id, tenant_id, party_id, direction, amount_minor, currency_code)
          VALUES($1, $2, $3, 'debit', 5000, 'BRL')",
     )
-    .bind(&event_id)
-    .bind(tenant_id)
-    .bind(party_id)
-    .execute(&pool)
-    .await;
-    assert!(ok.is_ok(), "valid debit leg should be accepted");
+    .bind(&event_id).bind(tenant_id).bind(party_id)
+    .execute(&mut *tx).await
+    .expect("debit insert inside tx should not fail due to direction constraint");
 
-    // Invalid direction.
+    sqlx::query(
+        "INSERT INTO event_legs(event_id, tenant_id, party_id, direction, amount_minor, currency_code)
+         VALUES($1, $2, $3, 'credit', 5000, 'BRL')",
+    )
+    .bind(&event_id).bind(tenant_id).bind(party_id)
+    .execute(&mut *tx).await
+    .expect("credit insert inside tx should succeed");
+
+    tx.commit().await.expect("balanced debit+credit should commit without conservation error");
+
+    // Invalid direction CHECK: 'unknown' must be rejected regardless of conservation
     let bad = sqlx::query(
         "INSERT INTO event_legs(event_id, tenant_id, party_id, direction, amount_minor, currency_code)
          VALUES($1, $2, $3, 'unknown', 5000, 'BRL')",
     )
-    .bind(&event_id)
-    .bind(tenant_id)
-    .bind(party_id)
+    .bind(&event_id).bind(tenant_id).bind(party_id)
     .execute(&pool)
     .await;
-    assert!(bad.is_err(), "invalid direction 'unknown' must be rejected");
+    assert!(bad.is_err(), "invalid direction 'unknown' must be rejected by CHECK constraint");
 }
 
 // ---------------------------------------------------------------------------
@@ -319,8 +332,8 @@ async fn party_type_check_rejects_unknown_type(pool: PgPool) {
         .await
         .unwrap();
 
-    // RLS context.
-    sqlx::query("SET LOCAL app.tenant_id = '00000000-0000-0000-0000-000000000001'")
+    // SET doesn't support $1 params — use format! (UUID only contains safe hex+hyphens)
+    sqlx::query(&format!("SET app.tenant_id = '{tenant_id}'"))
         .execute(&pool)
         .await
         .unwrap();

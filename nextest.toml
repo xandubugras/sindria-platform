@@ -3,19 +3,10 @@ test-threads = "num-cpus"
 retries = 0
 
 [profile.ci]
-test-threads = 8        # Caps parallelism to prevent sqlx::test connection exhaustion
-retries = 1             # Retry once for flaky async tests
+test-threads = 8
+retries = 1
 
 [profile.e2e]
-test-threads = 1        # E2E tests must run sequentially (shared DB state)
+test-threads = 1
 retries = 0
 slow-timeout = { period = "300s", terminate-after = 1 }
-
-[[profile.e2e.overrides]]
-filter = 'test(e2e::)'
-test-threads = 1        # E2E wiring assertions share global Postgres state
-
-[[profile.default.overrides]]
-# Conservation law tests use SchemaHarness (commit-based) — they're slower
-filter = 'test(conservation)'
-test-threads = 4
